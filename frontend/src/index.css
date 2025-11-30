@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --bg-color-primary: #1e293b;
+    --bg-color-secundary: #fcfbfb;
+    --bg-gray: #f1f1f1e7;
+    --border-color: #eeeeeee7;
+    --text-color: #475569;
+}
+
+body,
+html {
+    height: 100% !important;
+}
+
+#root {
+    height: auto !important;
+}
