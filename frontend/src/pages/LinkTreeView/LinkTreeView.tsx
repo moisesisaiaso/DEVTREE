@@ -1,20 +1,25 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { User } from "../../types";
 import { SocialMediaCard } from "../../components/SocialMediaCard";
-import {
-    SocialMediaInput,
-    type ISocialMedia,
-} from "./components/SocialMediaInput";
+import { SocialMediaInput } from "./components/SocialMediaInput";
+import { useEffect, useState } from "react";
+import type { ISocialMedia } from "./components/interfaces";
+import { updateSocialMedia } from "../../api/DevTreeAPI";
 
 export const LinkTreeView = () => {
     const queryClient = useQueryClient();
 
     const user: User = queryClient.getQueryData(["user"])!;
 
+    const [formData, setFormData] = useState<User>(user);
+
     let url: string | undefined;
-    if (user?.profileImage) {
-        url = user?.profileImage.url;
+    if (formData?.profileImage) {
+        url = formData?.profileImage.url;
     }
+    useEffect(() => {
+        if (user) setFormData(user);
+    }, [user]);
 
     const socialMediaList: ISocialMedia[] = [
         { name: "Facebook", url: "", enabled: false },
@@ -27,7 +32,47 @@ export const LinkTreeView = () => {
         { name: "Tiktok", url: "", enabled: false },
     ];
 
-    const socialMediaLinks = user.social_Media;
+    const socialMediaEnabledList = formData.social_Media?.filter(
+        (social) => social.enabled === true
+    );
+
+    console.log(formData);
+    console.log(socialMediaEnabledList);
+
+    const updateSocialMediaMutation = useMutation({
+        mutationFn: updateSocialMedia,
+        onMutate: async () => {
+            await queryClient.cancelQueries({ queryKey: ["user"] });
+
+            const previousUser = queryClient.getQueryData(["user"]);
+
+            queryClient.setQueryData(["user"], () => {
+                return formData;
+            });
+
+            return { previousUser };
+        },
+
+        onError: (err, _, context) => {
+            if (context?.previousUser) {
+                queryClient.setQueryData(["users"], context.previousUser);
+            }
+            console.log({ error: "No se pudo actualizar el recurso", err });
+        },
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: ["user"] });
+        },
+
+        onSettled: () => {
+            const user: User = queryClient.getQueryData(["user"])!;
+            setFormData(user);
+        },
+    });
+
+    const handleSubmit = () => {
+        const socialMedia = formData.social_Media;
+        updateSocialMediaMutation.mutate(socialMedia);
+    };
 
     return (
         <section className="flex gap-6 flex-wrap w-full">
@@ -36,18 +81,25 @@ export const LinkTreeView = () => {
                     {socialMediaList.map((socialMedia, i) => (
                         <li
                             key={i}
-                            className="w-full p-2 h-14 bg-white flex gap-x-3 justify-center items-center flex-wrap"
+                            className="w-full p-2 min-h-14  bg-white flex gap-x-3 justify-center items-center flex-wrap"
                         >
-                            <SocialMediaInput socialMedia={socialMedia} />
+                            <SocialMediaInput
+                                socialMedia={socialMedia}
+                                formData={formData}
+                                setFormData={setFormData}
+                            />
                         </li>
                     ))}
                 </ul>
-                <button className="p-2 w-full bg-sky-500 hover:bg-sky-600 active:shadow-inner active:shadow-sky-700 font-semibold mt-4 text-white">
+                <button
+                    className="p-2 w-full bg-sky-500 hover:bg-sky-600 active:shadow-inner active:shadow-sky-700 font-semibold mt-4 text-white"
+                    onClick={handleSubmit}
+                >
                     Agregar link
                 </button>
             </main>
             <aside className="w-[calc(40%-1.5rem)] flex-grow px-4 py-8 bg-slate-900 text-white flex flex-col gap-y-9 items-center  flex-wrap ">
-                <header>{user.handle}</header>
+                <header>{formData?.handle}</header>
                 <main className="w-[70%]">
                     <img
                         src={url || "/logo.svg"}
@@ -55,15 +107,16 @@ export const LinkTreeView = () => {
                         className="mx-auto"
                     />
                 </main>
-                <footer className="w-full text-center flex flex-col items-center gap-y-2">
-                    <p className="mb-4">{user.description}</p>
+                <footer className="w-full  flex flex-col items-center gap-y-2">
+                    <p className="mb-4 text-center">{formData?.description}</p>
 
-                    {socialMediaLinks.map((socialMediaLink, i) => (
-                        <SocialMediaCard
-                            socialMediaLink={socialMediaLink}
-                            key={i}
-                        />
-                    ))}
+                    {socialMediaEnabledList?.length !== 0 &&
+                        socialMediaEnabledList.map((socialMediaEnabled, i) => (
+                            <SocialMediaCard
+                                socialMediaEnabled={socialMediaEnabled}
+                                key={i}
+                            />
+                        ))}
                 </footer>
             </aside>
         </section>

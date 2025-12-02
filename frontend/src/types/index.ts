@@ -1,3 +1,5 @@
+import type { ISocialMedia } from "../pages/LinkTreeView/components/SocialMediaInput";
+
 export type ProfileImage = {
     _id?: string;
     url?: string;
@@ -12,7 +14,7 @@ export type User = {
     handle: string;
     _id: string;
     description: string;
-    social_Media: Array<string>;
+    social_Media: ISocialMedia[];
     profileImage?: ProfileImage;
 };
 

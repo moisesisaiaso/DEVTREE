@@ -1,5 +1,11 @@
 import mongoose, { Schema } from "mongoose";
 
+interface SocialMedia {
+    name: string;
+    url: string;
+    enabled: boolean;
+}
+
 export interface IUser {
     handle: string;
     name: string;
@@ -8,7 +14,7 @@ export interface IUser {
     description: string;
     url: string;
     publit_id: string;
-    social_Media: Array<string>;
+    social_Media: SocialMedia[];
     profileImage: mongoose.Types.ObjectId;
 }
 
@@ -47,11 +53,16 @@ const userSchema = new Schema({
     },
     social_Media: {
         type: Array,
-        default: [],
-        validate: {
-            validator: (val: string) => isNaN(Number(val)),
-            message: "Se espera que el valor sea una cadena de texto",
-        },
+        default: [
+            { name: "Facebook", url: "", enabled: false },
+            { name: "Github", url: "", enabled: false },
+            { name: "Instagrame", url: "", enabled: false },
+            { name: "X", url: "", enabled: false },
+            { name: "Youtube", url: "", enabled: false },
+            { name: "Linkedin", url: "", enabled: false },
+            { name: "Whatsaap", url: "", enabled: false },
+            { name: "Tiktok", url: "", enabled: false },
+        ],
         trim: true,
     },
     profileImage: { type: Schema.Types.ObjectId, ref: "Image" }, // relación 1:1

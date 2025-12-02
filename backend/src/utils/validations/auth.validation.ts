@@ -31,3 +31,28 @@ export const profileValidation = [
         .notEmpty()
         .withMessage("La descripcion no puede ir vacia"),
 ];
+
+export const socialMediaValidation = [
+    body("social_Media")
+        .notEmpty()
+        .withMessage("el campo social_Media no puede ir vacio")
+        .isArray({ min: 1, max: 8 })
+        .withMessage(
+            "social_Media debe ser un array con exactamente 8 elementos"
+        ),
+    body("social_Media.*.name")
+        .exists()
+        .withMessage("Cada objeto debe tener un campo name"),
+
+    body("social_Media.*.url")
+        .exists()
+        .withMessage("Cada objeto debe tener un campo url")
+        .isURL()
+        .withMessage("El campo 'url' debe ser una URL válida"),
+
+    body("social_Media.*.enabled")
+        .exists()
+        .withMessage("Cada objeto debe tener un campo enabled")
+        .isBoolean()
+        .withMessage("El campo 'enabled' es booleano"),
+];

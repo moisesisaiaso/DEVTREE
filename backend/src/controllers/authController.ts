@@ -231,21 +231,21 @@ export const updateSocialMedia = catchError(
         const user = await User.findById(id);
         if (!user)
             return res.status(400).json({ error: "Usuario no encontrado" });
-        const links = req.body.links;
-        if (!links)
+        const socialMedia = req.body.social_Media;
+        if (!socialMedia)
             return res
                 .status(200)
                 .json({ error: "No se puede enviar un valor vacio" });
 
-        user.social_Media = links;
+        user.social_Media = socialMedia;
 
         const result = await user.save();
 
         if (!result)
             return res
                 .status(400)
-                .json({ error: "No se pudieron guardar los links" });
-        return res.status(200).json({ message: "Links guardados" });
+                .json({ error: "No se actualizaron las redes sociales " });
+        return res.status(200).json({ message: "Redes sociales guardados" });
     }
 );
 

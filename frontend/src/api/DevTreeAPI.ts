@@ -2,6 +2,7 @@ import { isAxiosError } from "axios";
 import { axiosApi } from "../utils/axios_Interceptors_Config/axios.request.response";
 import type { TProfile, User } from "../types";
 import { toast } from "react-toastify";
+import type { ISocialMedia } from "../pages/LinkTreeView/components/interfaces";
 
 //OBTENER DATOS DEL USUARIO
 export const getUser = async () => {
@@ -93,6 +94,31 @@ export const updateProfileImage = async ({ image, publicId }: DataImage) => {
                 theme: "light",
             });
         }
+    } catch (error) {
+        if (isAxiosError(error) && error.response) {
+            console.log(error.response.data.error);
+
+            //notificacion con toastify
+            toast.error(error.response.data.error, {
+                position: "top-right",
+                autoClose: 2000,
+                theme: "light",
+            });
+        }
+    }
+};
+
+export const updateSocialMedia = async (social_Media: ISocialMedia[]) => {
+    try {
+        const socialMedia = { social_Media };
+        const response = await axiosApi.patch("/user/socialMedia", socialMedia);
+
+        //notificacion con toastify
+        toast.success(response.data.message, {
+            position: "top-right",
+            autoClose: 2000,
+            theme: "light",
+        });
     } catch (error) {
         if (isAxiosError(error) && error.response) {
             console.log(error.response.data.error);
